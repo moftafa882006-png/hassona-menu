@@ -73,13 +73,29 @@
       return '• ' + l.qty + ' × ' + l.name + ' = ' + (l.qty * l.price) + ' ج.م';
     });
     return 'أوردر جديد من موقع بيتزا حسونة\n' +
-      'رقم الأوردر: ' + order.code + '\n\n' +
+      (order.code ? 'رقم الأوردر: ' + order.code + '\n' : '') + '\n' +
       lines.join('\n') + '\n\n' +
       'الإجمالي: ' + order.total + ' ج.م\n' +
       'الاسم: ' + order.name + '\n' +
       'التليفون: ' + order.phone +
       (order.address ? '\nالعنوان: ' + order.address : '') +
       (order.notes ? '\nملاحظات: ' + order.notes : '');
+  }
+
+  function currentDraft() {
+    var lines = cartLines();
+    return {
+      lines: lines,
+      total: lines.reduce(function (sum, l) { return sum + l.qty * l.price; }, 0),
+      name: state.form.name.trim(),
+      phone: state.form.phone.trim(),
+      address: state.form.address.trim(),
+      notes: state.form.notes.trim()
+    };
+  }
+
+  function waHrefNow() {
+    return waLink(currentDraft());
   }
 
   function waLink(order) {
@@ -180,8 +196,10 @@
         field('notes', 'ملاحظات على الأوردر', state.form.notes) +
       '</div>' +
       (state.error ? '<p class="hz-err" role="alert">' + esc(state.error) + '</p>' : '') +
-      '<button type="button" class="hz-btn is-block" data-send="1"' + (state.busy ? ' disabled' : '') + '>' +
-      (state.busy ? 'بيبعت…' : 'أرسل الأوردر على واتساب') + '</button></div>';
+      (lines.length
+        ? '<a class="hz-btn is-block" data-send="1" href="' + esc(waHrefNow()) + '" target="_blank" rel="noopener">أرسل الأوردر على واتساب</a>'
+        : '<span class="hz-btn is-block is-ghost" aria-disabled="true">أرسل الأوردر على واتساب</span>') +
+      '</div>';
 
     html += '<div class="hz-contact"><a class="hz-call" href="tel:' + PHONE + '">اتصل بالمحل</a>' +
       '<a class="hz-link" href="' + MAPS + '" target="_blank" rel="noopener">العنوان على الخريطة</a></div>';
@@ -311,34 +329,26 @@
     render();
   }
 
-  async function placeOrder() {
-    var lines = cartLines();
-    if (!lines.length) { state.error = 'السلة فاضية. ضيف صنف الأول.'; render(); return null; }
-    if (state.form.name.trim().length < 2) { state.error = 'اكتب الاسم عشان المحل يعرف لمين الأوردر.'; render(); return null; }
-    if (state.form.phone.replace(/\D/g, '').length < 8) { state.error = 'اكتب رقم تليفون صحيح عشان المحل يتواصل معاك.'; render(); return null; }
+  function validateOrder() {
+    if (!cartLines().length) return 'السلة فاضية. ضيف صنف الأول.';
+    if (state.form.name.trim().length < 2) return 'اكتب الاسم عشان المحل يعرف لمين الأوردر.';
+    if (state.form.phone.replace(/\D/g, '').length < 8) return 'اكتب رقم تليفون صحيح عشان المحل يتواصل معاك.';
+    return '';
+  }
 
-    var total = lines.reduce(function (s, l) { return s + l.qty * l.price; }, 0);
-    var at = Date.now();
+  async function placeOrder() {
+    var draft = currentDraft();
     var order = {
-      id: 'ord-' + at, code: newCode(), at: at, lines: lines, total: total,
-      name: state.form.name.trim(), phone: state.form.phone.trim(),
-      address: state.form.address.trim(), notes: state.form.notes.trim(), status: 'new'
+      id: 'ord-' + Date.now(), code: newCode(), at: Date.now(),
+      lines: draft.lines, total: draft.total,
+      name: draft.name, phone: draft.phone, address: draft.address, notes: draft.notes,
+      status: 'new'
     };
     var wa = waLink(order);
-    var opened = null;
-    try { opened = window.open(wa, '_blank'); } catch (e) { opened = null; }
-    state.busy = true;
-    state.error = '';
-    render();
-    try {
-      await store.createOrder(order);
-    } catch (e) {
-      state.error = '';
-    }
+    try { await store.createOrder(order); } catch (e) {}
     state.cart = {};
     state.form = { name: '', phone: '', address: '', notes: '' };
-    state.sent = { code: order.code, total: total, wa: wa, blocked: !opened };
-    state.busy = false;
+    state.sent = { code: order.code, total: order.total, wa: wa };
     await refresh();
     return order;
   }
@@ -362,7 +372,14 @@
       if (next <= 0) delete state.cart[d.step]; else state.cart[d.step] = next;
       render();
     } else if (d.send) {
-      if (!state.busy) placeOrder();
+      var problem = validateOrder();
+      if (problem) {
+        event.preventDefault();
+        state.error = problem;
+        render();
+        return;
+      }
+      placeOrder();
     } else if (d.cat) {
       state.cat = d.cat; render();
     } else if (d.login) {
@@ -425,7 +442,11 @@
       else if (key === 'draft-name') state.draft.name = el.value;
       else if (key === 'draft-desc') state.draft.desc = el.value;
       else if (key === 'draft-price') state.draft.price = el.value;
-      else state.form[key] = el.value;
+      else {
+        state.form[key] = el.value;
+        var sendEl = document.querySelector('[data-send]');
+        if (sendEl && sendEl.tagName === 'A') sendEl.setAttribute('href', waHrefNow());
+      }
     } else if (el.dataset.price) {
       var id = el.dataset.price;
       var value = Number(el.value.replace(/\D/g, '')) || 0;
