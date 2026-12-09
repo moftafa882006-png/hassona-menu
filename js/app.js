@@ -15,7 +15,6 @@
   }
 
   var PHONE = '01012121276';
-  var SHOP_WA = '201034551660';
   var MAPS = 'https://www.google.com/maps/search/?api=1&query=%D8%A8%D9%8A%D8%AA%D8%B2%D8%A7%20%D8%AD%D8%B3%D9%88%D9%86%D9%87%20%D8%A3%D8%AC%D8%A7';
   var CATS = ['بيتزا', 'فطير', 'كريب', 'سندوتشات', 'بطاطس', 'حلويات'];
 
@@ -41,7 +40,9 @@
     notice: '',
     confirmReset: false,
     confirmClear: false,
-    busy: false
+    busy: false,
+    sending: false,
+    loadError: ''
   };
 
   function esc(text) {
@@ -68,20 +69,6 @@
     return '<label class="hz-field"><span>' + esc(label) + '</span>' +
       '<input class="hz-input" type="' + (type || 'text') + '" data-field="' + name + '" value="' + esc(value) + '" autocomplete="off"></label>';
   }
-  function orderText(order) {
-    var lines = order.lines.map(function (l) {
-      return '• ' + l.qty + ' × ' + l.name + ' = ' + (l.qty * l.price) + ' ج.م';
-    });
-    return 'أوردر جديد من موقع بيتزا حسونة\n' +
-      (order.code ? 'رقم الأوردر: ' + order.code + '\n' : '') + '\n' +
-      lines.join('\n') + '\n\n' +
-      'الإجمالي: ' + order.total + ' ج.م\n' +
-      'الاسم: ' + order.name + '\n' +
-      'التليفون: ' + order.phone +
-      (order.address ? '\nالعنوان: ' + order.address : '') +
-      (order.notes ? '\nملاحظات: ' + order.notes : '');
-  }
-
   function currentDraft() {
     var lines = cartLines();
     return {
@@ -92,14 +79,6 @@
       address: state.form.address.trim(),
       notes: state.form.notes.trim()
     };
-  }
-
-  function waHrefNow() {
-    return waLink(currentDraft());
-  }
-
-  function waLink(order) {
-    return 'https://wa.me/' + SHOP_WA + '?text=' + encodeURIComponent(orderText(order));
   }
 
   function cartLines() {
@@ -124,6 +103,7 @@
           '</div>' +
         '</div>' +
         '<p class="hz-demo">نسخة تجريبية · الأسعار والأصناف تخييلية ومش أسعار المحل الحقيقية · ' + modeLabel + '</p>' +
+        (state.loadError ? '<p class="hz-err" role="alert">' + esc(state.loadError) + '</p>' : '') +
       '</div>';
   }
 
@@ -166,13 +146,9 @@
     });
 
     if (state.sent) {
-      html += '<div class="hz-callout"><p class="hz-callout-title">الأوردر اتبعت للمحل على واتساب</p>' +
+      html += '<div class="hz-callout"><p class="hz-callout-title">وصلنا أوردرك</p>' +
         '<p>رقمه <bdi class="hz-code">' + esc(state.sent.code) + '</bdi> بإجمالي ' + money(state.sent.total) + '.</p>' +
-        '<p>' + (state.sent.blocked
-          ? 'المتصفح منع فتح واتساب لوحده. '
-          : 'لو رسالة الواتساب مظهرتش، ') +
-        '<a class="hz-link" href="' + esc(state.sent.wa) + '" target="_blank" rel="noopener">اضغط هنا لتبعتها</a>.</p>' +
-        '<p class="hz-caption">لازم تدوس «إرسال» جوه واتساب عشان المحل يستلم الأوردر.</p></div>';
+        '<p>الأوردر ظهر على شاشة المحل. لو محتاج تعدل حاجة كلمنا على الرقم اللي فوق.</p></div>';
     }
 
     html += '<div class="hz-cart" id="cart">' +
@@ -197,8 +173,8 @@
       '</div>' +
       (state.error ? '<p class="hz-err" role="alert">' + esc(state.error) + '</p>' : '') +
       (lines.length
-        ? '<a class="hz-btn is-block" data-send="1" href="' + esc(waHrefNow()) + '" target="_blank" rel="noopener">أرسل الأوردر على واتساب</a>'
-        : '<span class="hz-btn is-block is-ghost" aria-disabled="true">أرسل الأوردر على واتساب</span>') +
+        ? '<button type="button" class="hz-btn is-block" data-send="1"' + (state.sending ? ' disabled' : '') + '>' + (state.sending ? 'بيبعت الأوردر...' : 'أرسل الأوردر') + '</button>'
+        : '<span class="hz-btn is-block is-ghost" aria-disabled="true">أرسل الأوردر</span>') +
       '</div>';
 
     html += '<div class="hz-contact"><a class="hz-call" href="tel:' + PHONE + '">اتصل بالمحل</a>' +
@@ -305,7 +281,7 @@
   function closing() {
     var tail = store.mode === 'local'
       ? (PAGE === 'menu'
-          ? 'الأوردر بيتبعت للمحل على واتساب، وبيتسجل كمان على المتصفح ده.'
+          ? 'وضع تجربة: الأوردر بيتسجل على المتصفح ده بس، مش على سيرفر.'
           : 'البيانات بتتحفظ على المتصفح اللي فاتح منه الصفحة، مش على سيرفر.')
       : 'البيانات محفوظة على السيرفر، والأوردرات بتظهر على كل الأجهزة.';
     return '<p class="hz-closing">نسخة تجريبية من إعداد ديف لعرضها على المحل. الأسعار والأصناف هنا تجريبية. ' + tail +
@@ -321,7 +297,12 @@
   /* ---------- البيانات ---------- */
 
   async function refresh() {
-    state.menu = await store.listMenu();
+    try {
+      state.menu = await store.listMenu();
+      state.loadError = '';
+    } catch (e) {
+      state.loadError = 'مش قادرين نجيب المنيو من السيرفر. اتأكد من النت وجرّب تحديث الصفحة.';
+    }
     try {
       state.orders = await store.listOrders();
     } catch (e) {
@@ -345,11 +326,22 @@
       name: draft.name, phone: draft.phone, address: draft.address, notes: draft.notes,
       status: 'new'
     };
-    var wa = waLink(order);
-    try { await store.createOrder(order); } catch (e) {}
+    if (state.sending) return null;
+    state.sending = true;
+    state.error = '';
+    render();
+    try {
+      await store.createOrder(order);
+    } catch (e) {
+      state.sending = false;
+      state.error = 'الأوردر مابعتش للمحل. اتأكد من النت وجرّب تاني.';
+      render();
+      return null;
+    }
+    state.sending = false;
     state.cart = {};
     state.form = { name: '', phone: '', address: '', notes: '' };
-    state.sent = { code: order.code, total: order.total, wa: wa };
+    state.sent = { code: order.code, total: order.total };
     await refresh();
     return order;
   }
@@ -445,8 +437,6 @@
       else if (key === 'draft-price') state.draft.price = el.value;
       else {
         state.form[key] = el.value;
-        var sendEl = document.querySelector('[data-send]');
-        if (sendEl && sendEl.tagName === 'A') sendEl.setAttribute('href', waHrefNow());
       }
     } else if (el.dataset.price) {
       var id = el.dataset.price;
@@ -463,8 +453,13 @@
   });
 
   async function boot() {
-    await store.init();
-    state.admin = await store.isAdmin();
+    render();
+    try {
+      await store.init();
+      state.admin = await store.isAdmin();
+    } catch (e) {
+      state.admin = false;
+    }
     await refresh();
     if (state.admin || store.mode === 'local') startOrders();
   }
