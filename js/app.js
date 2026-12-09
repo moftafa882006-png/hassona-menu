@@ -15,6 +15,7 @@
   }
 
   var PHONE = '01012121276';
+  var SHOP_WA = '201012121276';
   var MAPS = 'https://www.google.com/maps/search/?api=1&query=%D8%A8%D9%8A%D8%AA%D8%B2%D8%A7%20%D8%AD%D8%B3%D9%88%D9%86%D9%87%20%D8%A3%D8%AC%D8%A7';
   var CATS = ['بيتزا', 'فطير', 'كريب', 'سندوتشات', 'بطاطس', 'حلويات'];
 
@@ -67,6 +68,24 @@
     return '<label class="hz-field"><span>' + esc(label) + '</span>' +
       '<input class="hz-input" type="' + (type || 'text') + '" data-field="' + name + '" value="' + esc(value) + '" autocomplete="off"></label>';
   }
+  function orderText(order) {
+    var lines = order.lines.map(function (l) {
+      return '• ' + l.qty + ' × ' + l.name + ' = ' + (l.qty * l.price) + ' ج.م';
+    });
+    return 'أوردر جديد من موقع بيتزا حسونة\n' +
+      'رقم الأوردر: ' + order.code + '\n\n' +
+      lines.join('\n') + '\n\n' +
+      'الإجمالي: ' + order.total + ' ج.م\n' +
+      'الاسم: ' + order.name + '\n' +
+      'التليفون: ' + order.phone +
+      (order.address ? '\nالعنوان: ' + order.address : '') +
+      (order.notes ? '\nملاحظات: ' + order.notes : '');
+  }
+
+  function waLink(order) {
+    return 'https://wa.me/' + SHOP_WA + '?text=' + encodeURIComponent(orderText(order));
+  }
+
   function cartLines() {
     return Object.keys(state.cart).map(function (id) {
       var item = state.menu.filter(function (i) { return i.id === id; })[0];
@@ -131,9 +150,13 @@
     });
 
     if (state.sent) {
-      html += '<div class="hz-callout"><p class="hz-callout-title">الأوردر وصل</p><p>الأوردر اتبعت ورقمه ' +
-        '<bdi class="hz-code">' + esc(state.sent.code) + '</bdi> بإجمالي ' + money(state.sent.total) +
-        '. المحل هيستلمه ويبدأ يجهزه.</p></div>';
+      html += '<div class="hz-callout"><p class="hz-callout-title">الأوردر اتبعت للمحل على واتساب</p>' +
+        '<p>رقمه <bdi class="hz-code">' + esc(state.sent.code) + '</bdi> بإجمالي ' + money(state.sent.total) + '.</p>' +
+        '<p>' + (state.sent.blocked
+          ? 'المتصفح منع فتح واتساب لوحده. '
+          : 'لو رسالة الواتساب مظهرتش، ') +
+        '<a class="hz-link" href="' + esc(state.sent.wa) + '" target="_blank" rel="noopener">اضغط هنا لتبعتها</a>.</p>' +
+        '<p class="hz-caption">لازم تدوس «إرسال» جوه واتساب عشان المحل يستلم الأوردر.</p></div>';
     }
 
     html += '<div class="hz-cart" id="cart">' +
@@ -158,7 +181,7 @@
       '</div>' +
       (state.error ? '<p class="hz-err" role="alert">' + esc(state.error) + '</p>' : '') +
       '<button type="button" class="hz-btn is-block" data-send="1"' + (state.busy ? ' disabled' : '') + '>' +
-      (state.busy ? 'بيبعت…' : 'أرسل الأوردر') + '</button></div>';
+      (state.busy ? 'بيبعت…' : 'أرسل الأوردر على واتساب') + '</button></div>';
 
     html += '<div class="hz-contact"><a class="hz-call" href="tel:' + PHONE + '">اتصل بالمحل</a>' +
       '<a class="hz-link" href="' + MAPS + '" target="_blank" rel="noopener">العنوان على الخريطة</a></div>';
@@ -264,7 +287,7 @@
   function closing() {
     var tail = store.mode === 'local'
       ? (PAGE === 'menu'
-          ? 'الأوردر بيتحفظ على المتصفح اللي فاتح منه الصفحة، مش على سيرفر.'
+          ? 'الأوردر بيتبعت للمحل على واتساب، وبيتسجل كمان على المتصفح ده.'
           : 'البيانات بتتحفظ على المتصفح اللي فاتح منه الصفحة، مش على سيرفر.')
       : 'البيانات محفوظة على السيرفر، والأوردرات بتظهر على كل الأجهزة.';
     return '<p class="hz-closing">نسخة تجريبية من إعداد ديف لعرضها على المحل. الأسعار والأصناف هنا تجريبية. ' + tail + '</p>';
@@ -301,17 +324,20 @@
       name: state.form.name.trim(), phone: state.form.phone.trim(),
       address: state.form.address.trim(), notes: state.form.notes.trim(), status: 'new'
     };
+    var wa = waLink(order);
+    var opened = null;
+    try { opened = window.open(wa, '_blank'); } catch (e) { opened = null; }
     state.busy = true;
     state.error = '';
     render();
     try {
       await store.createOrder(order);
-      state.cart = {};
-      state.form = { name: '', phone: '', address: '', notes: '' };
-      state.sent = { code: order.code, total: total };
     } catch (e) {
-      state.error = 'الأوردر مابعتش. جرّب تاني.';
+      state.error = '';
     }
+    state.cart = {};
+    state.form = { name: '', phone: '', address: '', notes: '' };
+    state.sent = { code: order.code, total: total, wa: wa, blocked: !opened };
     state.busy = false;
     await refresh();
     return order;
