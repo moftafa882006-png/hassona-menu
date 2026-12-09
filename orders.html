@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأوردرات — بيتزا حسونة</title>
+<meta name="description" content="أوردرات بيتزا حسونة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hz-red:#d81f26; --hz-dark:#16100f; --hz-yellow:#ffc61a; --hz-cream:#fffdf7;
+  --hz-muted:#6b6360; --hz-line:rgba(22,16,15,.12);
+  --ds-font-display:"Lalezar","Cairo",Georgia,serif;
+  --ds-font-text:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#fff; color:var(--hz-dark); font-family:var(--ds-font-text);
+  font-feature-settings:"locl" 0; -webkit-text-size-adjust:100%;
+}
+.hz-card{max-width:808px; margin:0 auto; padding:24px}
+@media(min-width:768px){.hz-card{padding:36px}}
+.hz-shell{max-width:760px; margin-inline:auto}
+
+/* الهوية */
+.hz-brand{background:var(--hz-dark); border-radius:22px; padding:18px 16px 14px; color:#fff; margin-bottom:6px}
+.hz-brand-row{display:flex; align-items:center; gap:14px}
+.hz-mark{width:62px;height:62px;flex:0 0 62px;border-radius:50%;border:2px solid var(--hz-yellow);
+  background:radial-gradient(circle at 50% 65%,#ff8a3d 0%,var(--hz-red) 55%,#8e1014 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;overflow:hidden}
+.hz-mark-top{font-size:7px;font-weight:700;letter-spacing:.14em;color:#fff;opacity:.9}
+.hz-mark-name{font-family:var(--ds-font-display);font-size:17px;color:#fff;margin-top:1px}
+.hz-brand-text{min-width:0}
+.hz-brand-name{font-family:var(--ds-font-display);font-size:28px;line-height:1.15;color:#fff;margin:0}
+.hz-brand-sub{font-size:12px;color:rgba(255,255,255,.66);margin:2px 0 0}
+.hz-brand-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:12px;color:var(--hz-yellow);margin:4px 0 0;font-weight:600}
+.hz-dot{opacity:.7}
+.hz-demo{margin:14px 0 0;padding:8px 10px;border-radius:10px;border:1px dashed rgba(255,198,26,.5);
+  background:rgba(255,198,26,.12);color:#ffdf8a;font-size:11.5px;line-height:1.6;font-weight:600}
+.hz-tabs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.hz-tabs a{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;
+  background:rgba(255,255,255,.09);color:#fff;font-size:13px;font-weight:700;text-decoration:none;min-height:40px}
+.hz-tabs a.is-on{background:var(--hz-yellow);color:var(--hz-dark)}
+.hz-badge{background:var(--hz-red);color:#fff;font-size:10.5px;font-weight:800;min-width:18px;height:18px;
+  border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+
+/* نصوص */
+.hz-para{font-size:14px;line-height:1.85;color:#3a3330;margin:0 0 12px}
+.hz-glabel{font-size:12px;color:var(--hz-muted);margin:18px 0 0}
+.hz-h2{font-family:var(--ds-font-display);font-size:24px;font-weight:400;margin:2px 0 6px;color:var(--hz-dark)}
+.hz-caption{font-size:12px;line-height:1.7;color:var(--hz-muted);margin:6px 0 0}
+.hz-callout{background:var(--hz-cream);border:1px solid var(--hz-line);border-radius:14px;padding:12px 14px;margin:16px 0}
+.hz-callout p{margin:0;font-size:13.5px;line-height:1.8}
+.hz-callout-title{font-weight:800;margin-bottom:4px !important}
+.hz-closing{font-size:12px;line-height:1.8;color:var(--hz-muted);margin-top:22px}
+
+/* أزرار وحقول */
+.hz-btn{font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:11px 18px;
+  background:#4d3533;color:#fdfcfb;cursor:pointer;min-height:44px}
+.hz-btn.is-pill{border-radius:999px;min-height:40px;padding:9px 16px;font-size:13px}
+.hz-btn.is-ghost{background:transparent;color:var(--hz-dark);border:1px solid var(--hz-line)}
+.hz-btn.is-soft{background:#f2ece7;color:var(--hz-dark)}
+.hz-btn:disabled{opacity:.5;cursor:default}
+.hz-btn.is-block{width:100%}
+.hz-field{display:block;margin:0 0 4px}
+.hz-field span{display:block;font-size:12.5px;color:var(--hz-muted);font-weight:600;margin-bottom:4px}
+.hz-input{width:100%;font-family:inherit;font-size:14px;padding:11px 12px;border:1px solid var(--hz-line);
+  border-radius:10px;background:#fff;color:var(--hz-dark);min-height:44px}
+.hz-input:focus{outline:2px solid rgba(216,31,38,.25);border-color:var(--hz-red)}
+
+/* المنيو */
+.hz-chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px}
+.hz-chip{border:1px solid var(--hz-line);background:#fff;color:var(--hz-dark);border-radius:999px;
+  padding:9px 14px;font-size:13px;font-weight:700;font-family:inherit;min-height:40px;cursor:pointer}
+.hz-chip.is-on{background:var(--hz-dark);border-color:var(--hz-dark);color:#fff}
+.hz-gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.hz-gallery img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;display:block}
+.hz-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--hz-line)}
+.hz-item.is-out{opacity:.55}
+.hz-item-text{min-width:0}
+.hz-item-name{font-size:15px;font-weight:700;margin:0}
+.hz-item-desc{font-size:12.5px;line-height:1.55;color:var(--hz-muted);margin:3px 0 0}
+.hz-item-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.hz-money{display:inline-flex;align-items:baseline;gap:3px;direction:rtl}
+.hz-cur{font-size:.72em;font-weight:700;color:var(--hz-muted)}
+.hz-price{font-size:14px;font-weight:800;margin:0;white-space:nowrap}
+.hz-out{font-size:11px;font-weight:700;background:#f0ece7;color:var(--hz-muted);border-radius:999px;padding:4px 9px;white-space:nowrap}
+
+/* السلة */
+.hz-cart{margin-top:22px;border:1.5px solid var(--hz-dark);border-radius:18px;padding:14px;background:var(--hz-cream)}
+.hz-cart-head{display:flex;align-items:baseline;justify-content:space-between;font-size:16px;font-weight:800}
+.hz-cart-count{font-size:12px;font-weight:600;color:var(--hz-muted)}
+.hz-empty-line{font-size:12.5px;color:var(--hz-muted);margin:10px 0 0}
+.hz-cart-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:9px 0;
+  border-bottom:1px dashed var(--hz-line);font-size:13.5px}
+.hz-cart-name{font-weight:600}
+.hz-qty{display:inline-flex;align-items:center;border:1px solid var(--hz-line);border-radius:999px;background:#fff;overflow:hidden}
+.hz-qty button{width:34px;height:34px;border:0;background:#fff;color:var(--hz-dark);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1}
+.hz-qty span{min-width:22px;text-align:center;font-size:13.5px;font-weight:700}
+.hz-cart-price{font-weight:700;white-space:nowrap;text-align:end}
+.hz-total{display:flex;align-items:baseline;justify-content:space-between;padding:12px 0 6px;font-size:14px}
+.hz-total strong{font-size:18px;font-weight:800}
+.hz-fields{display:grid;gap:10px;margin:10px 0 12px}
+.hz-err{color:#b3161c;font-size:13px;font-weight:700;margin:0 0 10px}
+.hz-ok{color:#1f7a4d;font-size:13px;font-weight:700;margin:0 0 10px}
+.hz-contact{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px}
+.hz-call{display:inline-flex;align-items:center;background:var(--hz-red);color:#fff;text-decoration:none;
+  font-weight:800;font-size:14px;padding:12px 20px;border-radius:999px;min-height:44px}
+.hz-link{color:var(--hz-red);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(216,31,38,.35)}
+.hz-code{font-weight:800;letter-spacing:.05em}
+
+/* لوحة المحل */
+.hz-gate{display:grid;gap:10px;max-width:360px;margin-top:12px}
+.hz-admin-group{margin-top:16px}
+.hz-admin-cat{font-size:12px;font-weight:800;color:var(--hz-red);margin:0 0 4px}
+.hz-admin-row{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--hz-line)}
+.hz-admin-name{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.hz-admin-controls{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.hz-admin-price{width:104px}
+.hz-confirm{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+
+/* الأوردرات */
+.hz-order{border:1px solid var(--hz-line);border-radius:16px;padding:12px;margin-bottom:12px;background:#fff}
+.hz-order.is-new{border-color:var(--hz-red);box-shadow:0 0 0 1px rgba(216,31,38,.12)}
+.hz-order-head{display:flex;align-items:center;gap:8px;font-size:13px}
+.hz-order-time{color:var(--hz-muted);font-size:12px}
+.hz-status{margin-inline-start:auto;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.hz-status-new{background:#fde8e8;color:#b3161c}
+.hz-status-prep{background:#fff3cd;color:#8a6100}
+.hz-status-done{background:#e7f5ec;color:#1f7a4d}
+.hz-order-lines{list-style:none;margin:10px 0;padding:0;font-size:13px;color:#3a3330}
+.hz-order-lines li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.hz-order-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--hz-line);
+  padding-top:8px;margin:0;font-size:13.5px}
+.hz-order-total strong{font-size:15px;font-weight:800}
+.hz-order-client{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#585254;margin:9px 0 0}
+.hz-order-addr{color:var(--hz-muted)}
+.hz-order-actions{display:flex;gap:8px;margin-top:11px}
+
+@media(min-width:768px){
+  .hz-brand{padding:22px 22px 18px}
+  .hz-brand-name{font-size:34px}
+  .hz-items{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+  .hz-cart{padding:18px}
+  .hz-fields{grid-template-columns:1fr 1fr}
+}
+@media(max-width:359px){
+  .hz-dot{display:none}
+  .hz-tabs a{padding:8px 10px;font-size:12.5px}
+}
+</style>
+<style>
+.hz-admin-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hz-admin-head .hz-btn{width:auto}
+.hz-gate .hz-btn{margin-top:10px}
+</style>
+</head>
+<body data-page="orders">
+<main class="hz-card">
+  <div class="hz-shell" id="app"></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/store-local.js"></script>
+<script src="js/store-supabase.js"></script>
+<script src="js/store-firebase.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
