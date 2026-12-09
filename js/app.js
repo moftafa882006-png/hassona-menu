@@ -15,7 +15,7 @@
   }
 
   var PHONE = '01012121276';
-  var SHOP_WA = '201012121276';
+  var SHOP_WA = '201034551660';
   var MAPS = 'https://www.google.com/maps/search/?api=1&query=%D8%A8%D9%8A%D8%AA%D8%B2%D8%A7%20%D8%AD%D8%B3%D9%88%D9%86%D9%87%20%D8%A3%D8%AC%D8%A7';
   var CATS = ['بيتزا', 'فطير', 'كريب', 'سندوتشات', 'بطاطس', 'حلويات'];
 
